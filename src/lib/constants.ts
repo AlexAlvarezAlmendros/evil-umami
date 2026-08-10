@@ -232,35 +232,76 @@ export const ROLE_PERMISSIONS = {
   [ROLES.teamViewOnly]: [],
 } as const;
 
+/*
+ * Paleta de gráficos — tema alexalvarez.dev
+ *
+ * `primary` y `secondary` son los dos pasos del verde acid del portfolio y
+ * pintan la pareja visitantes/vistas. Es una rampa de un solo tono: son dos
+ * medidas anidadas (toda visita produce vistas), no dos categorías sueltas.
+ */
 export const THEME_COLORS = {
   light: {
-    primary: '#2680eb',
-    text: '#838383',
-    line: '#d9d9d9',
-    fill: '#f9f9f9',
+    primary: '#759401',
+    secondary: '#4a5e00',
+    // Las marcas de los ejes son texto y tienen que cumplir contraste AA; el
+    // gris de los bordes se queda demasiado bajo.
+    text: '#55554f',
+    line: '#dad8ce',
+    fill: '#e8e6de',
   },
   dark: {
-    primary: '#2680eb',
-    text: '#7b7b7b',
-    line: '#3a3a3a',
-    fill: '#191919',
+    primary: '#ccff00',
+    secondary: '#7d9e00',
+    text: '#8a8a82',
+    line: '#1d1d1a',
+    fill: '#0c0c0a',
   },
 } as const;
 
-export const CHART_COLORS = [
-  '#2680eb',
-  '#9256d9',
-  '#44b556',
-  '#e68619',
-  '#e34850',
-  '#f7bd12',
-  '#01bad7',
-  '#6734bc',
-  '#89c541',
-  '#ffc301',
-  '#ec1562',
-  '#ffec16',
-];
+/*
+ * Paleta categórica de 12 series (navegadores, países, dispositivos, UTM…).
+ *
+ * Generada en OKLCH y verificada: claridad dentro de la banda del modo, croma
+ * por encima del suelo, contraste >= 3:1 contra el fondo y separación entre
+ * vecinos bajo daltonismo (deuteranopía y tritanopía) por encima de ΔE 11.
+ * El orden importa: la claridad alterna entre posiciones contiguas, y esa
+ * diferencia es la que sobrevive al daltonismo cuando el tono no basta.
+ * Si se reordena o se añaden colores, hay que volver a validarla.
+ */
+export const CHART_COLORS_BY_THEME = {
+  dark: [
+    '#7d9e00',
+    '#4746ff',
+    '#0ca596',
+    '#c50060',
+    '#0797e6',
+    '#9b5a02',
+    '#05ab5c',
+    '#b400a4',
+    '#00a1b8',
+    '#c32600',
+    '#ad5ffe',
+    '#816902',
+  ],
+  light: [
+    '#759401',
+    '#3903ef',
+    '#0a998b',
+    '#9e004b',
+    '#068fda',
+    '#824a00',
+    '#039d53',
+    '#900083',
+    '#0496ad',
+    '#9c1d00',
+    '#ae62ff',
+    '#7c6500',
+  ],
+} as const;
+
+// El tema por defecto es el oscuro, así que este alias apunta ahí. Los
+// componentes que sepan el tema deberían leer CHART_COLORS_BY_THEME.
+export const CHART_COLORS = CHART_COLORS_BY_THEME.dark as unknown as string[];
 
 export const DOMAIN_REGEX =
   /^(localhost(:[1-9]\d{0,4})?|((?=[a-z0-9-_]{1,63}\.)(xn--)?[a-z0-9-_]+(-[a-z0-9-_]+)*\.)+(xn--)?[a-z0-9-_]{2,63})$/;

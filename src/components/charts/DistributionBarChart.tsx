@@ -1,8 +1,9 @@
 'use client';
-import { useTheme } from '@umami/react-zen';
-import { memo, useCallback, useMemo, useState } from 'react';
-import { Chart } from '@/components/charts/Chart';
-import { ChartTooltip } from '@/components/charts/ChartTooltip';
+import { Box, useTheme } from '@umami/react-zen';
+import { memo, useMemo } from 'react';
+import { EvilBarChart } from '@/components/evilcharts/charts/recharts-bar-chart';
+import type { ChartConfig } from '@/components/evilcharts/ui/recharts-chart';
+import { ChartTooltip, ChartTooltipContent } from '@/components/evilcharts/ui/recharts-tooltip';
 import { renderNumberLabels } from '@/lib/charts';
 import { getThemeColors } from '@/lib/colors';
 import { formatLongNumber } from '@/lib/format';
@@ -17,12 +18,6 @@ interface DistributionDataset {
   values: number[];
   backgroundColor: string;
   borderColor?: string;
-}
-
-interface TooltipState {
-  title: string;
-  color?: string;
-  value: string;
 }
 
 export interface DistributionBarChartProps {
@@ -41,136 +36,107 @@ function DistributionBarChartComponent({
   labels,
   datasets,
   height = '320px',
-  backgroundColor = 'rgba(59, 130, 246, 0.75)',
-  borderColor = 'rgba(59, 130, 246, 0.95)',
+  backgroundColor,
+  borderColor,
   stacked = false,
   horizontal = true,
 }: DistributionBarChartProps) {
-  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const { theme } = useTheme();
   const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const accent = backgroundColor || colors.theme.primary;
 
-  const chartData = useMemo(() => {
+  const { rows, series } = useMemo<{
+    rows: Record<string, any>[];
+    series: { key: string; label: string; color: string }[];
+  }>(() => {
     if (datasets?.length && labels?.length) {
       return {
-        labels,
-        datasets: datasets.map(dataset => ({
-          label: dataset.label,
-          data: dataset.values,
-          backgroundColor: dataset.backgroundColor,
-          borderColor: dataset.borderColor || dataset.backgroundColor,
-          borderWidth: 1,
+        rows: labels.map((label, index) => ({
+          __x: label,
+          ...Object.fromEntries(datasets.map((d, i) => [`s${i}`, d.values[index] ?? null])),
+        })),
+        series: datasets.map((d, i) => ({
+          key: `s${i}`,
+          label: d.label,
+          color: d.backgroundColor || d.borderColor || accent,
         })),
       };
     }
 
     return {
-      labels: (data || []).map(item => item.label),
-      datasets: [
-        {
-          label: '',
-          data: (data || []).map(item => item.count),
-          backgroundColor,
-          borderColor,
-          borderWidth: 1,
-        },
-      ],
+      rows: (data ?? []).map(item => ({ __x: item.label, s0: item.count })),
+      series: [{ key: 's0', label: '', color: borderColor || accent }],
     };
-  }, [data, labels, datasets, backgroundColor, borderColor]);
+  }, [data, labels, datasets, accent, borderColor]);
 
-  const chartOptions = useMemo(
-    () => ({
-      indexAxis: horizontal ? ('y' as const) : ('x' as const),
-      scales: {
-        x: {
-          type: horizontal ? ('linear' as const) : ('category' as const),
-          min: horizontal ? 0 : undefined,
-          beginAtZero: horizontal ? true : undefined,
-          stacked,
-          grid: {
-            display: horizontal ? true : false,
-            color: colors.chart.line,
-          },
-          border: {
-            color: colors.chart.line,
-          },
-          ticks: {
-            color: colors.chart.text,
-            autoSkip: horizontal ? undefined : true,
-            maxRotation: horizontal ? undefined : 0,
-            callback: horizontal
-              ? (tickValue: string | number) => renderNumberLabels(String(tickValue))
-              : (tickValue: string | number) => chartData.labels?.[Number(tickValue)] || '',
-          },
-        },
-        y: {
-          type: horizontal ? ('category' as const) : ('linear' as const),
-          min: horizontal ? undefined : 0,
-          beginAtZero: horizontal ? undefined : true,
-          stacked,
-          grid: {
-            display: horizontal ? false : true,
-            color: colors.chart.line,
-          },
-          border: {
-            color: colors.chart.line,
-          },
-          ticks: {
-            color: colors.chart.text,
-            callback: horizontal
-              ? (tickValue: string | number) => chartData.labels?.[Number(tickValue)] || ''
-              : (tickValue: string | number) => renderNumberLabels(String(tickValue)),
-          },
-        },
-      },
-    }),
-    [chartData.labels, colors, horizontal, stacked],
+  const config: ChartConfig = useMemo(
+    () =>
+      Object.fromEntries(
+        series.map(s => [s.key, { label: s.label, colors: { light: [s.color], dark: [s.color] } }]),
+      ),
+    [series],
   );
 
-  const handleTooltip = useCallback(
-    ({ tooltip }: { tooltip: any }) => {
-      const { opacity, labelColors, dataPoints } = tooltip;
-      const point = dataPoints?.[0];
-      const nextTooltip = opacity
-        ? {
-            title: (point?.label ?? '').toString(),
-            color: labelColors?.[0]?.backgroundColor,
-            value: `${formatLongNumber(
-              Number(
-                horizontal
-                  ? (point?.raw?.x ?? point?.raw ?? 0)
-                  : (point?.raw?.y ?? point?.raw ?? 0),
-              ),
-            )}${point?.dataset?.label ? ` ${point.dataset.label}` : ''}`,
-          }
-        : null;
-
-      setTooltip(prev => {
-        if (
-          prev?.title === nextTooltip?.title &&
-          prev?.color === nextTooltip?.color &&
-          prev?.value === nextTooltip?.value
-        ) {
-          return prev;
-        }
-
-        return nextTooltip;
-      });
-    },
-    [horizontal],
-  );
+  const formatCount = (value: any) => renderNumberLabels(String(value));
 
   return (
-    <>
-      <Chart
-        type="bar"
-        chartData={chartData}
-        chartOptions={chartOptions}
-        onTooltip={handleTooltip}
-        height={height}
-      />
-      {tooltip && <ChartTooltip {...tooltip} />}
-    </>
+    <Box height={height}>
+      <EvilBarChart
+        data={rows}
+        config={config}
+        className="aspect-auto! h-full"
+        layout={horizontal ? 'horizontal' : 'vertical'}
+        stackType={stacked ? 'stacked' : 'default'}
+        barRadius={0}
+        barGap={2}
+      >
+        <EvilBarChart.Grid stroke={colors.chart.line} strokeDasharray="0" />
+        {horizontal ? (
+          <>
+            <EvilBarChart.XAxis tick={{ fill: colors.chart.text }} tickFormatter={formatCount} />
+            <EvilBarChart.YAxis dataKey="__x" tick={{ fill: colors.chart.text }} width={140} />
+          </>
+        ) : (
+          <>
+            <EvilBarChart.XAxis dataKey="__x" tick={{ fill: colors.chart.text }} />
+            <EvilBarChart.YAxis tick={{ fill: colors.chart.text }} tickFormatter={formatCount} />
+          </>
+        )}
+        {series.map((s, index) => (
+          <EvilBarChart.Bar
+            key={s.key}
+            dataKey={s.key}
+            variant={index % 2 === 1 ? 'hatched' : 'default'}
+            radius={0}
+          />
+        ))}
+        <ChartTooltip
+          cursor={{ fill: colors.chart.line, fillOpacity: 0.4 }}
+          content={
+            <ChartTooltipContent
+              indicator="dot"
+              roundness="sm"
+              formatter={
+                ((value: any, name: any, item: any) => (
+                  <>
+                    <div
+                      className="mt-[3px] h-2.5 w-2.5 shrink-0"
+                      style={{ background: item?.color || `var(--color-${name}-0)` }}
+                    />
+                    <div className="flex flex-1 items-center justify-between gap-4 leading-none">
+                      <span className="text-muted-foreground">{config[name]?.label ?? ''}</span>
+                      <span className="text-foreground font-mono font-medium tabular-nums">
+                        {formatLongNumber(Number(value))}
+                      </span>
+                    </div>
+                  </>
+                )) as any
+              }
+            />
+          }
+        />
+      </EvilBarChart>
+    </Box>
   );
 }
 

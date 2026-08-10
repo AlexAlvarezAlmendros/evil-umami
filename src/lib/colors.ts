@@ -1,4 +1,3 @@
-import { colord } from 'colord';
 import { THEME_COLORS } from '@/lib/constants';
 
 export function hex6(str: string) {
@@ -56,28 +55,25 @@ export function getColor(seed: string, min: number = 0, max: number = 255) {
 }
 
 export function getThemeColors(theme: string) {
-  const { primary, text, line, fill } = THEME_COLORS[theme];
-  const primaryColor = colord(THEME_COLORS[theme].primary);
+  const { primary, secondary, text, line, fill } = THEME_COLORS[theme] ?? THEME_COLORS.dark;
 
   return {
     colors: {
       theme: {
-        ...THEME_COLORS[theme],
+        ...(THEME_COLORS[theme] ?? THEME_COLORS.dark),
       },
       chart: {
         text,
         line,
+        // Colores planos, sin alfa: el relleno translúcido sobre negro rebaja
+        // el contraste justo por debajo del mínimo legible.
         views: {
-          hoverBackgroundColor: primaryColor.alpha(0.7).toRgbString(),
-          backgroundColor: primaryColor.alpha(0.4).toRgbString(),
-          borderColor: primaryColor.alpha(0.7).toRgbString(),
-          hoverBorderColor: primaryColor.toRgbString(),
+          backgroundColor: secondary,
+          borderColor: secondary,
         },
         visitors: {
-          hoverBackgroundColor: primaryColor.alpha(0.9).toRgbString(),
-          backgroundColor: primaryColor.alpha(0.6).toRgbString(),
-          borderColor: primaryColor.alpha(0.9).toRgbString(),
-          hoverBorderColor: primaryColor.toRgbString(),
+          backgroundColor: primary,
+          borderColor: primary,
         },
       },
       map: {

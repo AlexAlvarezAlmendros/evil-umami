@@ -1,8 +1,5 @@
-:root {
-  --font-family: var(--font-inter), sans-serif;
-  --primary: oklch(62.3% 0.214 259.815);
-  --primary-foreground: oklch(98.5% 0 0);
-}
+/* La paleta y la tipografía viven en theme-alexalvarez.css, que se importa
+ * después de este archivo. */
 
 html,
 body {

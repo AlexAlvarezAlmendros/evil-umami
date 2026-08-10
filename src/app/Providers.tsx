@@ -6,7 +6,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { useEffect } from 'react';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { useLocale } from '@/components/hooks';
-import 'chartjs-adapter-date-fns';
 
 const client = new QueryClient({
   defaultOptions: {
@@ -49,7 +48,9 @@ export function Providers({ children }) {
   }
 
   return (
-    <ZenProvider>
+    // El tema del portfolio es oscuro: ese es el arranque por defecto. Es solo
+    // el fallback — si el usuario ya eligió tema en preferencias, gana el suyo.
+    <ZenProvider colorScheme="dark">
       <RouterProvider navigate={navigate}>
         <MessagesProvider>
           <QueryClientProvider client={client}>
