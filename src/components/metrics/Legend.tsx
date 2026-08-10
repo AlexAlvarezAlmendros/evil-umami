@@ -1,13 +1,20 @@
 import { Row, StatusLight, Text } from '@umami/react-zen';
-import type { LegendItem } from 'chart.js/auto';
 import { colord } from 'colord';
+
+export interface LegendItem {
+  text: string;
+  fillStyle: string;
+  hidden?: boolean;
+  datasetIndex?: number;
+  index?: number;
+}
 
 export function Legend({
   items = [],
   onClick,
 }: {
-  items: any[];
-  onClick: (index: LegendItem) => void;
+  items: LegendItem[];
+  onClick: (item: LegendItem) => void;
 }) {
   if (!items.find(({ text }) => text)) {
     return null;

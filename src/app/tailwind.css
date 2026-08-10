@@ -1,0 +1,61 @@
+/*
+ * Tailwind v4 acotado a los gráficos.
+ * ---------------------------------------------------------------------------
+ * Umami no usaba Tailwind: la interfaz la pinta @umami/react-zen desde un CSS
+ * ya compilado. Evil Charts sí lo necesita, así que aquí se carga Tailwind
+ * *sin preflight*: el reset global chocaría con react-zen y desmontaría media
+ * interfaz. Solo entran el theme (custom properties) y las utilidades.
+ */
+
+/*
+ * El orden de capas se declara aquí, y por eso este archivo se importa antes que
+ * el CSS de react-zen: las utilidades propias van a `charts`, una capa que se
+ * resuelve ANTES que la `utilities` de react-zen.
+ *
+ * Suena al revés, pero es lo que evita una regresión concreta: son dos
+ * compilaciones distintas de Tailwind y cada una ordena sus utilidades por su
+ * cuenta. Con las nuestras al final, un `.hidden` nuestro le ganaba por orden de
+ * aparición al `.lg\:flex` de react-zen y la barra lateral desaparecía en
+ * escritorio. Con las nuestras delante, la interfaz de Umami manda donde ambas
+ * coinciden y los gráficos siguen teniendo las clases que solo existen aquí.
+ */
+@layer charts, theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(charts);
+
+@source "../components";
+@source "../app";
+
+/* Puente entre los tokens de react-zen y los nombres que espera shadcn/ui, que
+ * es sobre lo que están escritos los componentes de Evil Charts. Así el chart
+ * hereda el tema acid sin tocar ni una línea de sus archivos. */
+@theme inline {
+  --color-background: var(--surface-base);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--surface-base);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--surface-overlay);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--interactive-bg);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--interactive-bg);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--interactive-bg-hover);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: var(--status-error);
+  --color-destructive-foreground: var(--text-primary);
+  --color-border: var(--border-default);
+  --color-input: var(--border-default);
+  --color-ring: var(--focus-ring);
+
+  --font-sans: var(--font-family);
+  --font-mono: var(--font-family-mono);
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}

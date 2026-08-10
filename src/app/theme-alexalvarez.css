@@ -1,0 +1,204 @@
+/*
+ * Tema alexalvarez.dev para Umami
+ * ---------------------------------------------------------------------------
+ * Reescribe la capa de tokens de @umami/react-zen con la paleta y la tipografía
+ * del portfolio: negro cálido, acento acid, bordes hairline y esquinas a cero.
+ *
+ * Todo vive en este archivo a propósito: no se toca ningún componente de
+ * upstream, así que `git merge upstream/main` no genera conflictos aquí.
+ * El orden de import en layout.tsx importa — este archivo va después del CSS
+ * de react-zen para poder sobreescribir sus custom properties.
+ */
+
+:root {
+  /* === RAMPA DE GRISES ===
+   * Los grises del portfolio no son neutros: tiran a cálido (verde-oliva muy
+   * desaturado). Redefinir la rampa entera hace que cualquier token derivado
+   * caiga en la paleta correcta sin tener que enumerarlos uno a uno. */
+  --gray-50: #f2f0ea;
+  --gray-100: #dad8ce;
+  --gray-200: #cfcdc4;
+  --gray-300: #a8a69d;
+  --gray-400: #8a8a82;
+  --gray-500: #55554f;
+  --gray-600: #2a2a26;
+  --gray-700: #1d1d1a;
+  --gray-800: #0e0e0c;
+  --gray-900: #070706;
+  --gray-950: #050504;
+
+  /* === ACENTO === */
+  --acid: #ccff00;
+  --acid-dim: #a3cc00;
+
+  /* === DEFAULTS ===
+   * Radio cero en toda la interfaz. `rounded-full` usa un valor propio, así que
+   * avatares y pills siguen siendo redondos. */
+  --radius-default: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --shadow-default: none;
+
+  /* === TIPOGRAFÍA === */
+  --font-family: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-family-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-family-display: var(--font-syne), var(--font-space-mono), sans-serif;
+}
+
+/* ============================================================================
+   TEMA CLARO — "papel"
+   El portfolio es oscuro, pero Umami deja cambiar de tema en preferencias y
+   romper esa opción sería peor que adaptarla. Aquí el acid se oscurece para
+   mantener el contraste AA sobre fondo claro.
+   ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  --primary: #070706;
+  --primary-foreground: #ccff00;
+
+  --surface-base: #f2f0ea;
+  --surface-raised: #e8e6de;
+  --surface-sunken: #dad8ce;
+  --surface-overlay: #f2f0ea;
+  --surface-inverted: #070706;
+  --surface-disabled: #e8e6de;
+
+  --text-primary: #070706;
+  --text-muted: #55554f;
+  --text-disabled: #8a8a82;
+
+  --border-default: #cfcdc4;
+  --border-muted: #dad8ce;
+  --border-strong: #a8a69d;
+
+  --interactive-bg: #e8e6de;
+  --interactive-bg-hover: #dad8ce;
+  --interactive-bg-pressed: #cfcdc4;
+
+  --focus-ring: #070706;
+  --focus-ring-offset: #f2f0ea;
+
+  --chart-grid: #dad8ce;
+  --chart-axis: #55554f;
+}
+
+/* ============================================================================
+   TEMA OSCURO — el de verdad
+   ============================================================================ */
+
+[data-theme="dark"],
+.dark {
+  --primary: #ccff00;
+  --primary-foreground: #070706;
+
+  /* `body` pinta con --surface-raised, así que ese es el fondo de página y
+   * --surface-base queda para tarjetas y paneles, un punto por encima. */
+  --surface-raised: #070706;
+  --surface-base: #0c0c0a;
+  --surface-sunken: #050504;
+  --surface-overlay: #0c0c0a;
+  --surface-inverted: #f2f0ea;
+  --surface-disabled: #0e0e0c;
+
+  --text-primary: #f2f0ea;
+  --text-muted: #a8a69d;
+  --text-disabled: #55554f;
+
+  --border-default: #1d1d1a;
+  --border-muted: #141412;
+  --border-strong: #2a2a26;
+
+  --interactive-bg: #0e0e0c;
+  --interactive-bg-hover: #1d1d1a;
+  --interactive-bg-pressed: #2a2a26;
+
+  --focus-ring: #ccff00;
+  --focus-ring-offset: #070706;
+
+  /* Los estados conservan su semántica de color — un error en verde acid sería
+   * bonito e ilegible. Solo se rebajan los fondos para que no quemen. */
+  --status-info: #6aa8ff;
+  --status-info-bg: rgb(106 168 255 / 0.12);
+  --status-info-text: #b9d5ff;
+
+  --status-success: #ccff00;
+  --status-success-bg: rgb(204 255 0 / 0.12);
+  --status-success-text: #e2ff7a;
+
+  --status-warning: #ffc301;
+  --status-warning-bg: rgb(255 195 1 / 0.12);
+  --status-warning-text: #ffe08a;
+
+  --status-error: #ff4d4d;
+  --status-error-bg: rgb(255 77 77 / 0.12);
+  --status-error-text: #ffb3b3;
+
+  --chart-grid: #1d1d1a;
+  --chart-axis: #55554f;
+}
+
+/* ============================================================================
+   AJUSTES GLOBALES
+   ============================================================================ */
+
+html,
+body {
+  /* Space Mono es más ancho que Inter: a 14px el dashboard se queda sin sitio. */
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--acid);
+  color: #070706;
+}
+
+/* Barra de scroll del portfolio: fina y sin adornos, en lugar de la pill de
+ * react-zen. Sobreescribe las reglas de global.css. */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  border: 0;
+  background: var(--surface-raised);
+  background-clip: border-box;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 0;
+  background: var(--border-strong);
+  background-clip: border-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border: 0;
+  background: var(--acid);
+}
+
+/* Títulos en Syne, como en el portfolio. El resto de la interfaz se queda en
+ * Space Mono. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Micro-labels: mayúsculas y tracking abierto, el tic tipográfico del sitio. */
+label,
+th,
+[role="columnheader"] {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85em;
+}

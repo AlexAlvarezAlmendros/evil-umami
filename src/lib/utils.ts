@@ -1,3 +1,6 @@
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
 export function hook(
   _this: { [x: string]: any },
   method: string | number,
@@ -43,4 +46,9 @@ export function ensureArray(arr?: any) {
   if (arr === undefined || arr === null) return [];
   if (Array.isArray(arr)) return arr;
   return [arr];
+}
+
+// Helper que esperan los componentes de shadcn/ui y Evil Charts en `@/lib/utils`.
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
 }

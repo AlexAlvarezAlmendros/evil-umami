@@ -43,9 +43,7 @@ export * from '@/app/(main)/websites/WebsitesHeader';
 export * from '@/app/(main)/websites/WebsitesTable';
 
 export * from '@/components/charts/BarChart';
-export * from '@/components/charts/BubbleChart';
-export * from '@/components/charts/Chart';
-export * from '@/components/charts/ChartTooltip';
+export * from '@/components/charts/DistributionBarChart';
 export * from '@/components/charts/PieChart';
 
 export * from '@/components/common/ActionForm';
