@@ -1,136 +1,83 @@
-<p align="center">
-  <img src="https://content.umami.is/website/images/umami-logo.png" alt="Umami Logo" width="100">
-</p>
+<div align="center">
 
-<h1 align="center">Umami</h1>
+# evil-umami
 
-<p align="center">
-  <i>Umami is a privacy-first analytics platform. Traffic, campaigns, behavior, conversions, and revenue in one place — no cookies, no tracking, self-hosted or in the cloud.</i>
-</p>
+**Umami con otra piel: la estética de alexalvarez.dev y los gráficos cambiados de Chart.js a Recharts + Evil Charts.**
 
-<p align="center">
-  <a href="https://github.com/umami-software/umami/releases"><img src="https://img.shields.io/github/release/umami-software/umami.svg" alt="GitHub Release" /></a>
-  <a href="https://github.com/umami-software/umami/blob/master/LICENSE"><img src="https://img.shields.io/github/license/umami-software/umami.svg" alt="MIT License" /></a>
-  <a href="https://github.com/umami-software/umami/actions"><img src="https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml" alt="Build Status" /></a>
-  <a href="https://cloud.umami.is/share/LGazGOecbDtaIwDr/umami.is" style="text-decoration: none;"><img src="https://img.shields.io/badge/Try%20Demo%20Now-Click%20Here-brightgreen" alt="Umami Demo" /></a>
-</p>
+[![Fork de umami](https://img.shields.io/badge/fork%20de-umami--software%2Fumami-4dd4ac)](https://github.com/umami-software/umami)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-lightgrey)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-PostgreSQL-000000)](package.json)
+[![Evil Charts](https://img.shields.io/badge/gr%C3%A1ficos-Recharts%20%2B%20Evil%20Charts-8e75f8)](https://github.com/x0rz-fr/evil-charts)
+
+</div>
 
 ---
 
-## 🚀 Getting Started
+Este repositorio es un **fork personal de [Umami](https://github.com/umami-software/umami)** —la
+plataforma de analítica web sin cookies y self-hosted— con dos cambios propios y ninguna intención
+de divergir en lo demás: para qué sirve el producto, cómo se instala y cómo se opera, manda la
+[documentación oficial](https://umami.is/docs/).
 
-A detailed getting started guide can be found at [umami.is/docs](https://umami.is/docs/).
+Corre en producción en `analiticas.alexalvarez.dev`, dando servicio a mis sitios.
 
----
+## Qué cambia respecto a upstream
 
-## 🛠 Installing from Source
+El trabajo vive en la rama **[`feat/rediseno-alexalvarez`](../../tree/feat/rediseno-alexalvarez)**,
+y está documentado en `docs/rediseno-alexalvarez.md` dentro de esa rama.
 
-### Requirements
+**1 · La estética entra por los tokens, no por los componentes.** Un fichero nuevo reescribe las
+custom properties de `@umami/react-zen` —superficies, texto, bordes, acento *acid*, radio cero— y
+con eso cambia la aplicación entera sin tocar un solo componente. Space Mono para la interfaz y
+Syne para los títulos, en lugar de Inter. El tema claro se conserva como variante «papel» para no
+romper el selector de preferencias.
 
-- A server with Node.js version 18.18+.
-- A PostgreSQL database version v12.14+.
+**2 · Los gráficos pasan a Recharts + Evil Charts.** Los trece componentes que pintan gráficos
+**no se tocan**: siguen hablando el formato de Chart.js y la conversión a filas de Recharts ocurre
+en un único sitio (`lib/chart-data.ts`). El eje temporal se reconstruye a mano, porque Chart.js lo
+parseaba por su cuenta y Recharts trata el eje como categorías de texto. Se eliminan `Chart.tsx`,
+`ChartTooltip.tsx` y `BubbleChart.tsx`, que ya no usaba nadie.
 
-### Get the source code and install packages
+Dos detalles que costaron más de lo que parece:
+
+- **Tailwind tuvo que entrar sin romper react-zen.** Evil Charts necesita Tailwind, que Umami no
+  ejecutaba. Se añade Tailwind v4 sin *preflight* y con sus utilidades en una capa que se resuelve
+  **antes** que la de react-zen: son dos compilaciones distintas y, cargando al final, un `.hidden`
+  nuestro le ganaba por orden de aparición al `.lg:flex` de react-zen y la barra lateral
+  desaparecía en escritorio.
+- **La paleta de series está generada en OKLCH y verificada**: banda de claridad, suelo de croma,
+  contraste ≥ 3:1 y separación entre colores vecinos comprobada bajo daltonismo. No es una lista de
+  colores elegidos a ojo.
+
+## Instalar y operar
+
+Igual que Umami. Requisitos: Node.js 18.18+ y PostgreSQL 12.14+.
 
 ```bash
-git clone https://github.com/umami-software/umami.git
-cd umami
+git clone https://github.com/AlexAlvarezAlmendros/evil-umami.git
+cd evil-umami
 pnpm install
-```
-
-### Configure Umami
-
-Create an `.env` file with the following:
-
-```bash
-DATABASE_URL=connection-url
-```
-
-Optional: set `API_URL` to change the base URL used by internal UI API calls.
-Relative paths are served under `BASE_PATH`; absolute URLs are proxied through the local `/api` route.
-For example, `API_URL=/internal-api` or `API_URL=https://api.example.com/api`.
-
-The connection URL format:
-
-```bash
-postgresql://username:mypassword@localhost:5432/mydb
-```
-
-### Build the Application
-
-```bash
-pnpm run build
-```
-
-The build step will create tables in your database if you are installing for the first time. It will also create a login user with username **admin** and password **umami**.
-
-### Start the Application
-
-```bash
-pnpm run start
-```
-
-By default, this will launch the application on `http://localhost:3000`. You will need to either [proxy](https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/) requests from your web server or change the [port](https://nextjs.org/docs/api-reference/cli#production) to serve the application directly.
-
----
-
-## 🐳 Installing with Docker
-
-Umami provides Docker images as well as a Docker compose file for easy deployment.
-
-Docker image:
-
-```bash
-docker pull docker.umami.is/umami-software/umami:latest
-```
-
-Docker compose (Runs Umami with a PostgreSQL database):
-
-```bash
-docker compose up -d
-```
-
----
-
-## 🔄 Getting Updates
-
-To get the latest features, simply do a pull, install any new dependencies, and rebuild:
-
-```bash
-git pull
-pnpm install
+echo "DATABASE_URL=postgresql://usuario:clave@localhost:5432/mibase" > .env
 pnpm build
+pnpm start          # http://localhost:3000
 ```
 
-To update the Docker image, simply pull the new images and rebuild:
+También hay `Dockerfile` y `docker-compose.yml`, igual que en upstream. La guía completa
+—actualizaciones, variables de entorno, despliegue— está en [umami.is/docs](https://umami.is/docs/).
+
+## Sincronizar con upstream
 
 ```bash
-docker compose pull
-docker compose up --force-recreate -d
+git remote add upstream https://github.com/umami-software/umami.git
+git fetch upstream
+git merge upstream/master
 ```
 
----
+`master` se mantiene lo más cerca posible de upstream precisamente para que esto siga siendo
+barato; el rediseño está aislado en su rama y concentrado en la capa de tokens y en un único
+adaptador de datos de gráficos.
 
-## 🛟 Support
+## Licencia
 
-<p align="center">
-  <a href="https://github.com/umami-software/umami"><img src="https://img.shields.io/badge/GitHub--blue?style=social&logo=github" alt="GitHub" /></a>
-  <a href="https://twitter.com/umami_software"><img src="https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter" alt="Twitter" /></a>
-  <a href="https://linkedin.com/company/umami-software"><img src="https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin" alt="LinkedIn" /></a>
-  <a href="https://umami.is/discord"><img src="https://img.shields.io/badge/Discord--blue?style=social&logo=discord" alt="Discord" /></a>
-</p>
-
-[release-shield]: https://img.shields.io/github/release/umami-software/umami.svg
-[releases-url]: https://github.com/umami-software/umami/releases
-[license-shield]: https://img.shields.io/github/license/umami-software/umami.svg
-[license-url]: https://github.com/umami-software/umami/blob/master/LICENSE
-[build-shield]: https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml
-[build-url]: https://github.com/umami-software/umami/actions
-[github-shield]: https://img.shields.io/badge/GitHub--blue?style=social&logo=github
-[github-url]: https://github.com/umami-software/umami
-[twitter-shield]: https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter
-[twitter-url]: https://twitter.com/umami_software
-[linkedin-shield]: https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin
-[linkedin-url]: https://linkedin.com/company/umami-software
-[discord-shield]: https://img.shields.io/badge/Discord--blue?style=social&logo=discord
-[discord-url]: https://discord.com/invite/4dz4zcXYrQ
+MIT, como el proyecto original — ver [LICENSE](LICENSE). Umami es marca y obra de
+[umami-software](https://github.com/umami-software); este fork no está afiliado ni respaldado por
+el proyecto.
