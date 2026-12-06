@@ -141,6 +141,69 @@ colores, hay que volver a validarla.
 
 ---
 
+## Informe PDF de la vista general
+
+El botón **Exportar informe** de la vista general de cada web genera un PDF con lo que
+hay en pantalla y con los mismos filtros: intervalo de fechas, zona horaria, filtros,
+segmento, cohorte y "excluir rebote".
+
+Incluye la cabecera con el periodo y los filtros aplicados, las cinco métricas con su
+variación respecto al periodo anterior, el gráfico de visitantes y vistas con su tabla, las
+diez primeras filas de **todas** las pestañas de los cuatro paneles (no solo de la que esté
+abierta) y el mapa de calor de tráfico semanal.
+
+Cómo funciona:
+
+- [`WebsiteReport.tsx`](../src/components/report/WebsiteReport.tsx) no hace consultas
+  propias: usa los mismos hooks que la pantalla, que leen los filtros de la URL. Lo que ya
+  está en caché no se vuelve a pedir.
+- [`ReportButton.tsx`](../src/components/input/ReportButton.tsx) lo monta oculto en un
+  portal, espera a que carguen todas sus partes y llama a `window.print()`. El usuario elige
+  "Guardar como PDF"; el nombre propuesto sale de `document.title`
+  ("Informe de tráfico - Mi web - 2026-10-10 - 2026-11-09").
+- [`report-print.css`](../src/components/report/report-print.css) oculta el resto de la
+  app solo mientras `<html>` lleva la clase `umami-report-printing`, así que un Ctrl+P
+  normal sobre el panel no cambia. También fuerza `color-scheme: light`: con el tema
+  oscuro, Chrome pintaba de negro los márgenes de la página.
+- La lógica sin React (serie temporal, variaciones, escala del eje, texto de los
+  intervalos) está en [`lib/report.ts`](../src/lib/report.ts), con tests.
+- Si el intervalo va de medianoche a medianoche, la cabecera muestra solo fechas; si no
+  ("últimas 24 horas"), también la hora. El periodo anterior que calcula Umami
+  (`getCompareDate`) acaba un minuto tarde (el de "hoy" va de ayer a las 00:01 a hoy a
+  las 00:00); en la cabecera se descuenta ese minuto para no mostrar un día de más.
+- Ningún gráfico se separa de su leyenda ni de su título al cambiar de página. La tabla
+  diaria tampoco se parte si cabe en una página (hasta un mes); las más largas continúan
+  en la siguiente.
+
+El informe usa la variante "papel" del tema, con colores fijos: sale igual con el tema
+oscuro o con el claro. Las etiquetas nuevas solo están traducidas en `en-US` y `es-ES`; en el
+resto de idiomas salen en inglés
+([`useFallbackMessage`](../src/components/hooks/useFallbackMessage.ts)).
+
+En el PDF, las rutas de las tablas de Páginas (ruta, URL, entrada y salida) son enlaces a su
+página en la web.
+
+---
+
+## Enlace de cada ruta a su página
+
+En las tablas de Páginas, al pasar el ratón por una ruta aparece un icono ↗ que abre esa
+página de la web en una pestaña nueva (`https://<dominio de la web><ruta>`). El clic en la
+ruta sigue filtrando el panel, como en upstream. También está en la pestaña URL, que no
+tiene filtro.
+
+- [`lib/page-url.ts`](../src/lib/page-url.ts) monta la URL con el dominio configurado en la
+  web, con tests. Pega la ruta al origen en vez de resolverla, para que una ruta como
+  `//otra-web.com` no acabe enlazando a otro dominio.
+- `FilterLink` ya tenía ese icono, pero no salía nunca: esperaba un `domain` en cada fila que
+  la API no manda. Ahora `MetricLabel` lo saca de `useWebsite()`.
+- El icono se muestra con CSS ([`FilterLink.module.css`](../src/components/common/FilterLink.module.css))
+  en lugar de con `onMouseOver`: aparece también al llegar con el teclado y siempre en
+  pantallas táctiles, que antes no tenían forma de usarlo. Lo mismo vale para el icono de
+  los sitios de referencia.
+
+---
+
 ## Desarrollo en local
 
 Umami necesita Postgres. Si tienes Docker:
@@ -182,7 +245,9 @@ git merge upstream/main
 
 Archivos **nuevos** (nunca dan conflicto): `src/app/theme-alexalvarez.css`,
 `src/app/tailwind.css`, `src/lib/chart-data.ts`, `src/components/evilcharts/`,
-`components.json`.
+`components.json`, `src/components/report/`, `src/components/input/ReportButton.tsx`,
+`src/lib/report.ts`, `src/lib/page-url.ts`, `src/components/hooks/useFallbackMessage.ts`,
+`src/components/common/FilterLink.module.css`.
 
 Archivos de upstream **modificados**, que es donde puede haber conflictos:
 
@@ -198,6 +263,12 @@ Archivos de upstream **modificados**, que es donde puede haber conflictos:
 | `src/lib/utils.ts` | helper `cn` que esperan shadcn y Evil Charts |
 | `src/index.ts` | exports de los gráficos |
 | `postcss.config.js` · `biome.json` | Tailwind v4 y sus directivas |
+| `src/app/(main)/websites/[websiteId]/WebsiteControls.tsx` | prop `allowReport` y el botón del informe |
+| `src/app/(main)/websites/[websiteId]/WebsitePage.tsx` | activa `allowReport` en la vista general |
+| `src/components/messages.ts` · `public/intl/messages/{en-US,es-ES}.json` | etiquetas del informe y «Abrir página» |
+| `src/components/common/FilterLink.tsx` | icono ↗ por CSS, prop `filter` y etiqueta accesible |
+| `src/components/metrics/MetricLabel.tsx` | URL de la página de cada ruta, también en la pestaña URL |
+| `vitest.config.ts` | `css.postcss: {}`: Vite no entiende el `postcss.config.js` de Next y los tests de componentes con CSS fallaban |
 
 Se eliminaron `Chart.tsx`, `ChartTooltip.tsx` y `BubbleChart.tsx`. Los dos primeros eran la
 capa de Chart.js; `BubbleChart` no lo usaba nadie y dependía de ellos. Si upstream vuelve a

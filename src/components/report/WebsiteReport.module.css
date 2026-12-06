@@ -1,0 +1,384 @@
+/*
+ * Informe imprimible — variante "papel" del tema alexalvarez.dev.
+ *
+ * Colores fijos y no los tokens de react-zen: el informe tiene que salir igual
+ * se esté usando el tema oscuro o el claro, y en papel manda el fondo blanco.
+ * Medidas pensadas para un A4 vertical con 12 mm de margen (~700 px útiles).
+ */
+
+.report {
+  /* Oculto en pantalla; report-print.css lo muestra al imprimir. */
+  display: none;
+
+  --ink: #070706;
+  --ink-soft: #2a2a26;
+  --muted: #55554f;
+  --rule: #cfcdc4;
+  --rule-soft: #e8e6de;
+  --paper: #ffffff;
+  --paper-warm: #f2f0ea;
+  --acid: #ccff00;
+  --visitors: #759401;
+  --up: #3d6b00;
+  --down: #b42318;
+
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8.5pt;
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.report *,
+.report *::before,
+.report *::after {
+  box-sizing: border-box;
+}
+
+/* === CABECERA === */
+
+.masthead {
+  background: var(--ink);
+  color: var(--paper-warm);
+  padding: 16px 20px 18px;
+}
+
+.eyebrow {
+  color: var(--acid);
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 6px 0 2px;
+  font-family: var(--font-syne), var(--font-space-mono), sans-serif;
+  font-size: 24pt;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.domain {
+  color: #a8a69d;
+}
+
+.meta {
+  margin: 0;
+  padding: 10px 20px 12px;
+  border: 1px solid var(--rule);
+  border-top: 0;
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 34mm 1fr;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.metaLabel {
+  padding-top: 1px;
+  color: var(--muted);
+  font-size: 7pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metaValue {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.filterList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filterList li::before {
+  content: "→ ";
+  color: var(--visitors);
+}
+
+/* === SECCIONES === */
+
+.section {
+  margin-top: 22px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-syne), var(--font-space-mono), sans-serif;
+  font-size: 13pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.sectionNumber {
+  color: var(--muted);
+  font-family: var(--font-space-mono), monospace;
+  font-size: 7.5pt;
+  font-weight: 400;
+}
+
+.empty {
+  padding: 6px 0;
+  color: var(--muted);
+}
+
+/* === MÉTRICAS === */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid var(--rule);
+  break-inside: avoid;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-left: 1px solid var(--rule);
+}
+
+.metric:first-child {
+  border-left: 0;
+}
+
+.metricLabel {
+  /* Crece para que el valor quede alineado entre tarjetas aunque una etiqueta
+     ocupe dos líneas ("Tiempo promedio de visita"). */
+  flex: 1;
+  color: var(--muted);
+  font-size: 6.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metricValue {
+  margin: 4px 0 2px;
+  font-family: var(--font-syne), var(--font-space-mono), sans-serif;
+  font-size: 16pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.metricChange {
+  font-size: 7.5pt;
+  font-weight: 700;
+}
+
+.metricPrevious {
+  color: var(--muted);
+  font-size: 6.5pt;
+}
+
+.up {
+  color: var(--up);
+}
+
+.down {
+  color: var(--down);
+}
+
+.flat {
+  color: var(--muted);
+}
+
+/* === SERIE TEMPORAL === */
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 6px;
+  font-size: 7.5pt;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  break-inside: avoid;
+}
+
+.chart text {
+  font-family: var(--font-space-mono), monospace;
+}
+
+.seriesGrid {
+  display: grid;
+  gap: 0 18px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+.keepTogether {
+  break-inside: avoid;
+}
+
+.seriesGrid td:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* === TABLAS === */
+
+.tableGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+}
+
+.card {
+  break-inside: avoid;
+}
+
+.cardTitle {
+  margin-bottom: 4px;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--ink);
+  color: var(--muted);
+  font-size: 6.5pt;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table td {
+  padding: 3px 0 4px;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top;
+}
+
+.table tr {
+  break-inside: avoid;
+}
+
+.table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.colRank {
+  width: 22px;
+}
+
+.colCount {
+  width: 62px;
+}
+
+.colPercent {
+  width: 40px;
+}
+
+.colSeries {
+  width: 54px;
+}
+
+.rank {
+  color: var(--muted);
+  font-size: 7pt;
+}
+
+.label {
+  padding-right: 8px !important;
+  overflow-wrap: anywhere;
+}
+
+/* Enlace a la página de la ruta: subrayado suave para que se note sin que la
+   tabla parezca un listado de enlaces. */
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 2px;
+}
+
+.bar {
+  height: 2px;
+  margin-top: 3px;
+  background: var(--visitors);
+}
+
+/* === TRÁFICO SEMANAL === */
+
+.heatmap {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+  font-size: 6pt;
+  font-variant-numeric: tabular-nums;
+  break-inside: avoid;
+}
+
+.heatmap th {
+  color: var(--muted);
+  font-weight: 400;
+  text-align: center;
+}
+
+.heatmap td {
+  height: 17px;
+  background: var(--rule-soft);
+  text-align: center;
+}
+
+.heatmap .heatmapDay {
+  width: 34px;
+  padding-right: 4px;
+  text-align: right;
+  text-transform: capitalize;
+}
+
+/* === PIE === */
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 7pt;
+}

@@ -8,8 +8,10 @@ import {
   useLocale,
   useMessages,
   useRegionNames,
+  useWebsite,
 } from '@/components/hooks';
 import { GROUPED_DOMAINS } from '@/lib/constants';
+import { getPageUrl } from '@/lib/page-url';
 
 export interface MetricLabelProps {
   type: string;
@@ -23,6 +25,8 @@ export function MetricLabel({ type, data }: MetricLabelProps) {
   const { locale } = useLocale();
   const { countryNames } = useCountryNames(locale);
   const { getRegionName } = useRegionNames(locale);
+  // Para enlazar cada ruta con su página en la web (el icono ↗ de FilterLink).
+  const website = useWebsite();
 
   const { label, country, domain } = data;
 
@@ -88,14 +92,20 @@ export function MetricLabel({ type, data }: MetricLabelProps) {
           type={type === 'entry' || type === 'exit' ? 'path' : type}
           value={label}
           label={!label && t(labels.none)}
-          externalUrl={
-            domain ? `${domain?.startsWith('http') ? domain : `https://${domain}`}${label}` : null
-          }
+          externalUrl={getPageUrl(domain || website?.domain, label)}
         />
       );
 
     case 'fullPath':
-      return label || `(${t(labels.none)})`;
+      return (
+        <FilterLink
+          type={type}
+          value={label}
+          label={!label && t(labels.none)}
+          filter={false}
+          externalUrl={getPageUrl(website?.domain, label)}
+        />
+      );
 
     case 'device':
       return (

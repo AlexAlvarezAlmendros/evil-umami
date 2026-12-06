@@ -1,0 +1,43 @@
+/*
+ * Reglas globales para imprimir el informe (WebsiteReport).
+ *
+ * Solo se activan mientras <html> lleva la clase `umami-report-printing`, que
+ * ReportButton pone justo antes de llamar a window.print() y quita al
+ * terminar. Un Ctrl+P normal sobre el panel no se ve afectado.
+ *
+ * Van en un CSS global porque tienen que tocar `html`, `body` y el resto de
+ * hijos de `body`, que un CSS module no deja seleccionar.
+ */
+
+@page umami-report {
+  size: A4 portrait;
+  margin: 12mm 12mm 14mm;
+}
+
+[data-umami-report] {
+  page: umami-report;
+}
+
+@media print {
+  html.umami-report-printing,
+  html.umami-report-printing body {
+    /* Con el tema oscuro, <html> lleva `color-scheme: dark` y Chrome pinta
+       los márgenes de la página con el fondo oscuro de ese esquema, aunque
+       el fondo de <html> sea blanco: salían marcos negros. */
+    color-scheme: light !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  /* El informe se monta como hijo directo de <body>: todo lo demás (la app,
+     los popovers, el anunciador de rutas de Next) se oculta. */
+  html.umami-report-printing body > :not([data-umami-report]) {
+    display: none !important;
+  }
+
+  html.umami-report-printing [data-umami-report] {
+    display: block;
+  }
+}
