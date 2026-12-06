@@ -3,6 +3,7 @@ import { useShare } from '@/components/hooks';
 import { ExportButton } from '@/components/input/ExportButton';
 import { FilterBar } from '@/components/input/FilterBar';
 import { MonthFilter } from '@/components/input/MonthFilter';
+import { ReportButton } from '@/components/input/ReportButton';
 import { WebsiteDateFilter } from '@/components/input/WebsiteDateFilter';
 import { WebsiteFilterButton } from '@/components/input/WebsiteFilterButton';
 import { allowShareFilter } from '@/lib/share';
@@ -15,6 +16,7 @@ export function WebsiteControls({
   allowMonthFilter,
   allowDownload = false,
   allowCompare = false,
+  allowReport = false,
 }: {
   websiteId?: string;
   allowFilter?: boolean;
@@ -23,6 +25,7 @@ export function WebsiteControls({
   allowMonthFilter?: boolean;
   allowDownload?: boolean;
   allowCompare?: boolean;
+  allowReport?: boolean;
 }) {
   const share = useShare();
   const showFilter = allowFilter && allowShareFilter(share?.parameters);
@@ -35,10 +38,16 @@ export function WebsiteControls({
             <WebsiteFilterButton websiteId={websiteId} allowBounceFilter={allowBounceFilter} />
           )}
         </Row>
-        <Row alignItems="center" justifyContent={{ base: 'flex-start', md: 'flex-end' }}>
+        <Row
+          alignItems="center"
+          justifyContent={{ base: 'flex-start', md: 'flex-end' }}
+          gap
+          wrap="wrap"
+        >
           {allowDateFilter && (
             <WebsiteDateFilter websiteId={websiteId} allowCompare={allowCompare} />
           )}
+          {allowReport && <ReportButton websiteId={websiteId} />}
           {allowDownload && <ExportButton websiteId={websiteId} />}
           {allowMonthFilter && <MonthFilter />}
         </Row>

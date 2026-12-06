@@ -7,6 +7,12 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // postcss.config.js tiene el formato de Next (plugins como cadenas), que Vite
+  // no entiende: cualquier componente que importe CSS rompía su test. En los
+  // tests no hace falta procesar CSS.
+  css: {
+    postcss: {},
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

@@ -1,0 +1,26 @@
+/*
+ * El enlace a la página real (↗) aparece al pasar el ratón por la etiqueta o al
+ * llegar a ella con el teclado. En pantallas táctiles, que no tienen hover, se
+ * ve siempre: si no, no habría forma de llegar a él.
+ *
+ * Ocupa su sitio aunque esté oculto, así el texto no se recorta de otra forma
+ * al aparecer.
+ */
+
+.external {
+  display: inline-flex;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.row:hover .external,
+.row:focus-within .external {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .external {
+    opacity: 1;
+  }
+}
